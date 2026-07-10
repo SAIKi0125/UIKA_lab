@@ -18,8 +18,8 @@
 4. Height reached before the jump flag is ignored. Maximum jump height is restarted when the flag rises and tracked only until landing.
 5. The actual takeoff position is the final contact position before the first all-feet-air frame.
 6. Pre-trigger XY position drift and XY velocity are penalized.
-7. `line_z` and `flight` are active only after real takeoff and before landing.
-8. Landing accuracy is measured from the actual takeoff position to the requested offset and is paid at most once. The event reward is divided by `env.step_dt` because RewardManager applies `dt` afterwards.
+7. `line_z` is active only after real takeoff and before landing. To match SpringJump's dense timing, `flight` stays active from the first real takeoff until episode reset, including after landing.
+8. Landing accuracy is measured from the actual takeoff position to the requested offset and is paid on every step after the first landing. It returns the raw dense reward without one-shot gating or `env.step_dt` compensation.
 9. First contact does not terminate the episode. Existing post-landing height, orientation, joint and planar-velocity terms continue training stable recovery.
 
 ## Implementation
@@ -27,9 +27,9 @@
 - Give Takeoff a task-specific default state at `0.23 m` using the existing lower crouch joint target, then add an exact-default joint reset event using `mdp.reset_joints_by_offset` with zero offsets.
 - Make `spring_jump_update()` state-only.
 - Add a dedicated interval push event and keep the training probability/velocity values in its config.
-- Add rising-edge, takeoff, landing and one-shot landing-reward buffers to spring-jump state.
+- Add rising-edge, takeoff and landing buffers to spring-jump state.
 - Add a pre-trigger XY position-drift reward helper and enable it together with the existing X/Y velocity helpers.
-- Change flight, vertical velocity and landing rewards to the phase contract above.
+- Keep vertical velocity gated to the real airborne phase, while restoring SpringJump's persistent `flight` and landing reward timing.
 
 ## Compatibility
 
@@ -39,7 +39,7 @@
 
 ## Verification
 
-- CPU fake-environment behavior tests cover side-effect-free rewards, phase gates, max-height reset, takeoff-relative landing and one-shot landing reward.
+- CPU fake-environment behavior tests cover side-effect-free rewards, phase gates, max-height reset, persistent flight reward and continuous takeoff-relative landing reward.
 - Configuration tests cover exact default-joint reset and active pre-trigger drift/velocity penalties.
 - A GPU zero-action Play smoke verifies the robot starts at the configured crouch joints and receives no upward push after the flag.
 - A short training smoke verifies manager setup and one learning iteration.
