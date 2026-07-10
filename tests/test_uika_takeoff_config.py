@@ -1,3 +1,4 @@
+import ast
 from pathlib import Path
 
 
@@ -83,17 +84,18 @@ def test_uika_takeoff_env_has_actor_history_critic_obs_and_spring_jump_rewards()
         "base_height_flight",
         "land_pos",
         "tracking_lin_vel_jump",
+        "position_xy_setting",
+        "line_vel_x_setting",
+        "line_vel_y_setting",
         "line_vel_stance",
         "foot_clearance_jump",
     ]:
         assert f"{reward_name} = RewTerm(" in source
     assert "successful_jump_sj" not in source
-    assert "line_vel_x_setting = RewTerm(" not in source
-    assert "line_vel_y_setting = RewTerm(" not in source
     assert "dof_pos_penalty_prepare_sj = RewTerm(" not in source
 
 
-def test_uika_takeoff_land_pos_uses_fixed_target_without_command_xy_or_obs():
+def test_uika_takeoff_land_pos_uses_takeoff_relative_fixed_target_without_command_xy_or_obs():
     reward_source = _read("tasks/locomotion/mdp/spring_jump.py")
     reset_source = reward_source.split("def spring_jump_state_reset", 1)[1].split("def is_too_low", 1)[0]
     land_pos_source = reward_source.split("def land_pos", 1)[1].split("def successful_jump_sj", 1)[0]
@@ -101,9 +103,10 @@ def test_uika_takeoff_land_pos_uses_fixed_target_without_command_xy_or_obs():
     land_pos_term_source = env_source.split("land_pos = RewTerm(", 1)[1].split("tracking_lin_vel_jump", 1)[0]
 
     assert "env._sj_init_xy[env_ids] = asset.data.root_pos_w[env_ids, :2]" in reset_source
-    assert "target_xy = env._sj_init_xy + target_offset" in land_pos_source
+    assert "env._sj_takeoff_xy[env_ids] = asset.data.root_pos_w[env_ids, :2]" in reset_source
+    assert "target_xy = env._sj_takeoff_xy + target_offset" in land_pos_source
+    assert "target_xy = env._sj_init_xy + target_offset" not in land_pos_source
     assert "cmd[:, :2]" not in land_pos_source
-    assert "target_xy = env._sj_takeoff_xy + cmd[:, :2]" not in land_pos_source
     assert '"target_xy": (1.0, 0.0)' in land_pos_term_source
     assert "landing_xy_from_takeoff = ObsTerm(" not in env_source
     assert "landing_xy_from_start = ObsTerm(" not in env_source
@@ -176,14 +179,35 @@ def test_uika_takeoff_actor_history_has_no_dummy_ball_and_command_is_last_for_pl
 
 def test_uika_takeoff_uses_robot_default_pose_for_action_zero_reset_and_before_setting():
     source = _read("tasks/locomotion/robots/uika/takeoff_env_cfg.py")
-    asset_source = _read("assets/uika.py")
 
-    assert "TAKEOFF_CROUCH_JOINT_ANGLES" not in source
-    assert "TAKEOFF_ROBOT_CFG" not in source
+    assert "from .velocity_env_cfg import UIKA_LOWER_JOINT_POS_TARGET" in source
+    assert "TAKEOFF_ROBOT_CFG = ROBOT_CFG.replace(" in source
+    assert "pos=(0.0, 0.0, 0.23)" in source
+    assert "joint_pos=UIKA_LOWER_JOINT_POS_TARGET" in source
     assert "reset_to_crouch_pose" not in source
-    assert 'robot: ArticulationCfg = ROBOT_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")' in source
-    assert '"FL_thigh_joint": 0.05' in asset_source
-    assert '"FL_calf_joint": 0.70' in asset_source
+    assert 'robot: ArticulationCfg = TAKEOFF_ROBOT_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")' in source
+
+    tree = ast.parse(source)
+    reset_calls = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "EventTerm"
+        and any(
+            keyword.arg == "func"
+            and isinstance(keyword.value, ast.Attribute)
+            and keyword.value.attr == "reset_joints_by_offset"
+            for keyword in node.keywords
+        )
+    ]
+    assert len(reset_calls) == 1, "Takeoff must reset every joint to the robot default crouch pose"
+    params_node = next(keyword.value for keyword in reset_calls[0].keywords if keyword.arg == "params")
+    assert isinstance(params_node, ast.Dict)
+    params = {ast.literal_eval(key): value for key, value in zip(params_node.keys, params_node.values)}
+    assert ast.literal_eval(params["position_range"]) == (0.0, 0.0)
+    assert ast.literal_eval(params["velocity_range"]) == (0.0, 0.0)
+
     before_setting_source = source.split("before_setting = RewTerm(", 1)[1].split("line_z", 1)[0]
     assert "target_joint_angles" not in before_setting_source
 
@@ -206,18 +230,19 @@ def test_uika_takeoff_terminations_match_spring_jump():
     assert 'body_names="base"' in term_source
 
 
-def test_uika_takeoff_push_matches_springjump_and_is_disabled_in_play():
+def test_uika_takeoff_training_push_is_event_configured_and_disabled_in_play():
     source = _read("tasks/locomotion/robots/uika/takeoff_env_cfg.py")
     reward_source = _read("tasks/locomotion/mdp/spring_jump.py")
-    event_source = source.split("spring_jump_update = EventTerm(", 1)[1].split("class CommandsCfg", 1)[0]
+    event_source = source.split("spring_jump_push = EventTerm(", 1)[1].split("class CommandsCfg", 1)[0]
     play_source = source.split("class TakeoffPlayEnvCfg", 1)[1]
 
-    assert reward_source.count("push_vel_z_range: tuple[float, float] = (1.5, 2.2)") == 2
+    assert "func=mdp.spring_jump_push_event" in event_source
     assert '"push_vel_z_range": (1.5, 2.2)' in event_source
     assert '"push_initial_prob": 0.8' in event_source
     assert '"push_decay_steps": 1200' in event_source
-    assert "current_prob = max(8 - int(step_count / float(push_decay_steps)), 0) / 10.0" in reward_source
-    assert 'self.events.spring_jump_update.params["push_initial_prob"] = 0.0' in play_source
+    update_source = reward_source.split("def spring_jump_update", 1)[1].split("def spring_jump_push_event", 1)[0]
+    assert "write_root_velocity_to_sim" not in update_source
+    assert 'self.events.spring_jump_push.params["push_initial_prob"] = 0.0' in play_source
 
 
 def test_uika_takeoff_uses_same_delayed_motor_asset_as_velocity():
@@ -227,8 +252,8 @@ def test_uika_takeoff_uses_same_delayed_motor_asset_as_velocity():
 
     assert "from himloco_lab.assets.uika import UIKA_CFG as ROBOT_CFG" in takeoff_source
     assert "from himloco_lab.assets.uika import UIKA_CFG as ROBOT_CFG" in velocity_source
-    assert "TAKEOFF_ROBOT_CFG" not in takeoff_source
-    assert 'robot: ArticulationCfg = ROBOT_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")' in takeoff_source
+    assert "TAKEOFF_ROBOT_CFG = ROBOT_CFG.replace(" in takeoff_source
+    assert 'robot: ArticulationCfg = TAKEOFF_ROBOT_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")' in takeoff_source
     assert 'robot: ArticulationCfg = ROBOT_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")' in velocity_source
     assert "DelayedDCMotorCfg(" in asset_source
     assert "min_delay=5" in asset_source

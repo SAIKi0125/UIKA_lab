@@ -24,9 +24,14 @@ def _init_sj_state(env: ManagerBasedRLEnv) -> None:
     env._sj_last_contact_xy = torch.zeros(env.num_envs, 2, dtype=torch.float, device=env.device)
     env._sj_takeoff_xy = torch.zeros(env.num_envs, 2, dtype=torch.float, device=env.device)
     env._sj_takeoff_xy_recorded = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+    env._sj_takeoff_ready = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
     env._sj_max_height = torch.zeros(env.num_envs, dtype=torch.float, device=env.device)
     env._sj_last_step_idx = torch.full((env.num_envs,), -1, dtype=torch.long, device=env.device)
     env._sj_push_applied = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+    env._sj_jump_active_prev = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+    env._sj_just_takeoff = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+    env._sj_just_landed = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+    env._sj_land_pos_rewarded = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
     env._sj_successful_jump_rewarded = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
 
 
@@ -40,16 +45,11 @@ def spring_jump_update(
     sensor_cfg: SceneEntityCfg,
     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
     contact_threshold: float = 1.0,
-    push_vel_z_range: tuple[float, float] = (1.5, 2.2),
-    push_initial_prob: float = 0.8,
-    push_decay_steps: int = 1200,
 ) -> None:
-    """Update My_unitree-style jump state and optional upward training impulse."""
+    """Update spring-jump phase state without modifying the simulated robot."""
     _init_sj_state(env)
     cur_step = env.episode_length_buf
     fresh = cur_step != env._sj_last_step_idx
-    if not fresh.any():
-        return
 
     asset: RigidObject = env.scene[asset_cfg.name]
     contact_sensor: ContactSensor = env.scene.sensors[sensor_cfg.name]
@@ -60,38 +60,45 @@ def spring_jump_update(
 
     jump_flag = _jump_flag(env, command_name)
     jump_active = jump_flag == 1.0
+    jump_started = jump_active & (~env._sj_jump_active_prev) & (~env._sj_has_jumped)
+    base_z = asset.data.root_pos_w[:, 2]
 
-    push_candidates = jump_active & (~env._sj_push_applied) & (~env._sj_has_jumped) & fresh
-    if push_candidates.any() and push_initial_prob > 0.0:
-        step_count = int(getattr(env, "common_step_counter", 0))
-        current_prob = max(8 - int(step_count / float(push_decay_steps)), 0) / 10.0
-        current_prob = min(current_prob, float(push_initial_prob))
-        if current_prob > 0.0:
-            rand_mask = torch.rand(env.num_envs, device=env.device) < current_prob
-            push_ids = torch.where(push_candidates & rand_mask)[0]
-            if push_ids.numel() > 0:
-                root_vel = torch.cat(
-                    [asset.data.root_lin_vel_w[push_ids], asset.data.root_ang_vel_w[push_ids]], dim=-1
-                ).clone()
-                vel_lo, vel_hi = float(push_vel_z_range[0]), float(push_vel_z_range[1])
-                root_vel[:, 2] += torch.empty(push_ids.numel(), device=env.device).uniform_(vel_lo, vel_hi)
-                asset.write_root_velocity_to_sim(root_vel, env_ids=push_ids)
-        env._sj_push_applied[push_candidates] = True
+    # The command manager updates after reward computation. Handle its rising edge
+    # even if another manager already updated contact state at this environment step.
+    env._sj_max_height[jump_started] = base_z[jump_started]
+    env._sj_jump_active_prev.copy_(jump_active)
+
+    ready_on_command = jump_started & any_contact & (~env._sj_takeoff_ready) & (~env._sj_takeoff_xy_recorded)
+    env._sj_takeoff_ready[ready_on_command] = True
+    env._sj_last_contact_xy[ready_on_command] = asset.data.root_pos_w[ready_on_command, :2]
+    env._sj_max_height[ready_on_command] = base_z[ready_on_command]
+
+    if not fresh.any():
+        return
+
+    env._sj_just_takeoff[fresh] = False
+    env._sj_just_landed[fresh] = False
+
+    became_ready = fresh & jump_active & any_contact & (~env._sj_takeoff_ready) & (~env._sj_takeoff_xy_recorded)
+    env._sj_takeoff_ready[became_ready] = True
+    env._sj_max_height[became_ready] = base_z[became_ready]
 
     contact_before_takeoff = any_contact & fresh & (~env._sj_takeoff_xy_recorded)
     env._sj_last_contact_xy[contact_before_takeoff] = asset.data.root_pos_w[contact_before_takeoff, :2]
 
-    first_takeoff = all_air & fresh & jump_active & (~env._sj_takeoff_xy_recorded)
+    first_takeoff = all_air & fresh & jump_active & env._sj_takeoff_ready & (~env._sj_takeoff_xy_recorded)
     env._sj_takeoff_xy[first_takeoff] = env._sj_last_contact_xy[first_takeoff]
     env._sj_takeoff_xy_recorded[first_takeoff] = True
-    env._sj_was_in_flight = env._sj_was_in_flight | (all_air & fresh & jump_active)
+    env._sj_just_takeoff[first_takeoff] = True
+    env._sj_was_in_flight = env._sj_was_in_flight | first_takeoff
 
     just_landed = env._sj_was_in_flight & any_contact & ~env._sj_has_jumped & fresh
     env._sj_landing_xy[just_landed] = asset.data.root_pos_w[just_landed, :2]
+    env._sj_just_landed[just_landed] = True
     env._sj_has_jumped = env._sj_has_jumped | just_landed
 
-    base_z = asset.data.root_pos_w[:, 2]
-    env._sj_max_height = torch.where(fresh & (base_z > env._sj_max_height), base_z, env._sj_max_height)
+    track_height = fresh & jump_active & env._sj_takeoff_ready & (~env._sj_has_jumped) & (base_z > env._sj_max_height)
+    env._sj_max_height = torch.where(track_height, base_z, env._sj_max_height)
     env._sj_last_step_idx = torch.where(fresh, cur_step, env._sj_last_step_idx)
 
 
@@ -102,9 +109,6 @@ def spring_jump_update_event(
     sensor_cfg: SceneEntityCfg,
     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
     contact_threshold: float = 1.0,
-    push_vel_z_range: tuple[float, float] = (1.5, 2.2),
-    push_initial_prob: float = 0.8,
-    push_decay_steps: int = 1200,
 ) -> None:
     """Event-manager adapter for spring-jump state updates."""
     del env_ids
@@ -114,10 +118,62 @@ def spring_jump_update_event(
         sensor_cfg=sensor_cfg,
         asset_cfg=asset_cfg,
         contact_threshold=contact_threshold,
-        push_vel_z_range=push_vel_z_range,
-        push_initial_prob=push_initial_prob,
-        push_decay_steps=push_decay_steps,
     )
+
+
+def spring_jump_push_event(
+    env: ManagerBasedRLEnv,
+    env_ids: torch.Tensor | Sequence[int] | None,
+    command_name: str,
+    sensor_cfg: SceneEntityCfg,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+    contact_threshold: float = 1.0,
+    push_vel_z_range: tuple[float, float] = (1.5, 2.2),
+    push_initial_prob: float = 0.8,
+    push_decay_steps: int = 1200,
+) -> None:
+    """Sample and apply the optional training push once when the jump command activates."""
+    spring_jump_update(env, command_name, sensor_cfg, asset_cfg, contact_threshold)
+    asset: RigidObject = env.scene[asset_cfg.name]
+    jump_active = _jump_flag(env, command_name) == 1.0
+
+    selected = torch.ones(env.num_envs, dtype=torch.bool, device=env.device)
+    if env_ids is not None:
+        selected.zero_()
+        if isinstance(env_ids, slice):
+            selected[env_ids] = True
+        else:
+            selected[torch.as_tensor(env_ids, device=env.device, dtype=torch.long)] = True
+
+    push_candidates = (
+        selected & jump_active & env._sj_takeoff_ready & (~env._sj_push_applied) & (~env._sj_has_jumped)
+    )
+    if not push_candidates.any():
+        return
+
+    # Mark the decision even when probability is zero or the sample rejects the push.
+    env._sj_push_applied[push_candidates] = True
+    if push_initial_prob <= 0.0:
+        return
+
+    step_count = int(getattr(env, "common_step_counter", 0))
+    if push_decay_steps > 0:
+        current_prob = max(8 - int(step_count / float(push_decay_steps)), 0) / 10.0
+    else:
+        current_prob = 0.0
+    current_prob = min(current_prob, float(push_initial_prob))
+    if current_prob <= 0.0:
+        return
+
+    rand_mask = torch.rand(env.num_envs, device=env.device) < current_prob
+    push_ids = torch.where(push_candidates & rand_mask)[0]
+    if push_ids.numel() == 0:
+        return
+
+    root_vel = torch.cat([asset.data.root_lin_vel_w[push_ids], asset.data.root_ang_vel_w[push_ids]], dim=-1).clone()
+    vel_lo, vel_hi = float(push_vel_z_range[0]), float(push_vel_z_range[1])
+    root_vel[:, 2] += torch.empty(push_ids.numel(), device=env.device).uniform_(vel_lo, vel_hi)
+    asset.write_root_velocity_to_sim(root_vel, env_ids=push_ids)
 
 
 def reset_to_joint_pose(
@@ -175,9 +231,14 @@ def spring_jump_state_reset(
     env._sj_last_contact_xy[env_ids] = asset.data.root_pos_w[env_ids, :2]
     env._sj_takeoff_xy[env_ids] = asset.data.root_pos_w[env_ids, :2]
     env._sj_takeoff_xy_recorded[env_ids] = False
+    env._sj_takeoff_ready[env_ids] = False
     env._sj_max_height[env_ids] = asset.data.root_pos_w[env_ids, 2]
     env._sj_last_step_idx[env_ids] = -1
     env._sj_push_applied[env_ids] = False
+    env._sj_jump_active_prev[env_ids] = False
+    env._sj_just_takeoff[env_ids] = False
+    env._sj_just_landed[env_ids] = False
+    env._sj_land_pos_rewarded[env_ids] = False
     env._sj_successful_jump_rewarded[env_ids] = False
 
 
@@ -234,10 +295,8 @@ def line_z(
 ) -> torch.Tensor:
     spring_jump_update(env, command_name, sensor_cfg, asset_cfg, contact_threshold)
     asset: RigidObject = env.scene[asset_cfg.name]
-    jump_flag = _jump_flag(env, command_name)
-    return torch.clamp(asset.data.root_lin_vel_w[:, 2], min=0.0) * (~env._sj_has_jumped).float() * (
-        jump_flag == 1.0
-    ).float()
+    in_flight = env._sj_was_in_flight & (~env._sj_has_jumped)
+    return torch.clamp(asset.data.root_lin_vel_w[:, 2], min=0.0) * in_flight.float()
 
 
 def before_setting(
@@ -277,7 +336,7 @@ def flight(
     contact_threshold: float = 1.0,
 ) -> torch.Tensor:
     spring_jump_update(env, command_name, sensor_cfg, asset_cfg, contact_threshold)
-    return env._sj_was_in_flight.float()
+    return (env._sj_was_in_flight & (~env._sj_has_jumped)).float()
 
 
 def base_height_flight(
@@ -325,11 +384,14 @@ def land_pos(
     spring_jump_update(env, command_name, sensor_cfg, asset_cfg, contact_threshold)
     asset: RigidObject = env.scene[asset_cfg.name]
     target_offset = torch.tensor(target_xy, dtype=env._sj_init_xy.dtype, device=env.device).unsqueeze(0)
-    target_xy = env._sj_init_xy + target_offset
+    target_xy = env._sj_takeoff_xy + target_offset
     land_err = torch.sum(torch.abs(target_xy - env._sj_landing_xy), dim=1)
     upright = torch.sum(torch.abs(asset.data.projected_gravity_b[:, :2]), dim=1) < 0.6
     height_ok = env._sj_max_height > float(min_height)
-    return torch.exp(-land_err) * env._sj_has_jumped.float() * upright.float() * height_ok.float()
+    eligible = env._sj_has_jumped & (~env._sj_land_pos_rewarded)
+    reward = torch.exp(-land_err) * eligible.float() * upright.float() * height_ok.float()
+    env._sj_land_pos_rewarded[eligible] = True
+    return reward / float(env.step_dt)
 
 
 def successful_jump_sj(
@@ -393,6 +455,21 @@ def line_vel_y_setting(
     asset: RigidObject = env.scene[asset_cfg.name]
     jump_flag = _jump_flag(env, command_name)
     return torch.square(asset.data.root_lin_vel_b[:, 1]) * (jump_flag == 0.0).float()
+
+
+def position_xy_setting(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    sensor_cfg: SceneEntityCfg,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+    contact_threshold: float = 1.0,
+) -> torch.Tensor:
+    """Penalize horizontal drift from the reset position before jump activation."""
+    spring_jump_update(env, command_name, sensor_cfg, asset_cfg, contact_threshold)
+    asset: RigidObject = env.scene[asset_cfg.name]
+    jump_flag = _jump_flag(env, command_name)
+    displacement = asset.data.root_pos_w[:, :2] - env._sj_init_xy
+    return torch.sum(torch.square(displacement), dim=1) * (jump_flag == 0.0).float()
 
 
 def line_vel_stance(

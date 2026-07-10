@@ -12,7 +12,7 @@
 
 ## Behavioral Contract
 
-1. Every reset writes the current UIKA asset default joint positions and zero joint velocities to simulation.
+1. Every reset writes the Takeoff-specific lower crouch joint positions and zero joint velocities to simulation.
 2. Reward and observation evaluation may update jump bookkeeping but must never apply an external push.
 3. The upward training push is owned by one interval event; training samples it once per episode and Play always disables it.
 4. Height reached before the jump flag is ignored. Maximum jump height is restarted when the flag rises and tracked only until landing.
@@ -24,7 +24,7 @@
 
 ## Implementation
 
-- Add an exact-default joint reset event using `mdp.reset_joints_by_offset` with zero offsets.
+- Give Takeoff a task-specific default state at `0.23 m` using the existing lower crouch joint target, then add an exact-default joint reset event using `mdp.reset_joints_by_offset` with zero offsets.
 - Make `spring_jump_update()` state-only.
 - Add a dedicated interval push event and keep the training probability/velocity values in its config.
 - Add rising-edge, takeoff, landing and one-shot landing-reward buffers to spring-jump state.

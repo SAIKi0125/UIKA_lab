@@ -17,7 +17,16 @@ from isaaclab.utils.noise import AdditiveUniformNoiseCfg as Unoise
 from himloco_lab.assets.uika import UIKA_CFG as ROBOT_CFG
 from himloco_lab.tasks.locomotion import mdp
 
-UIKA_JOINT_NAMES = list(ROBOT_CFG.joint_sdk_names)
+from .velocity_env_cfg import UIKA_LOWER_JOINT_POS_TARGET
+
+TAKEOFF_ROBOT_CFG = ROBOT_CFG.replace(
+    init_state=ArticulationCfg.InitialStateCfg(
+        pos=(0.0, 0.0, 0.23),
+        joint_pos=UIKA_LOWER_JOINT_POS_TARGET,
+        joint_vel={".*": 0.0},
+    )
+)
+UIKA_JOINT_NAMES = list(TAKEOFF_ROBOT_CFG.joint_sdk_names)
 UIKA_HIP_JOINT_NAMES = [name for name in UIKA_JOINT_NAMES if "_hip_joint" in name]
 
 
@@ -37,7 +46,7 @@ class TakeoffSceneCfg(InteractiveSceneCfg):
         ),
         debug_vis=False,
     )
-    robot: ArticulationCfg = ROBOT_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+    robot: ArticulationCfg = TAKEOFF_ROBOT_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
     contact_forces = ContactSensorCfg(prim_path="{ENV_REGEX_NS}/Robot/.*", history_length=2, track_air_time=True)
     sky_light = AssetBaseCfg(
         prim_path="/World/skyLight",
@@ -99,6 +108,16 @@ class EventCfg:
         },
     )
 
+    reset_joints = EventTerm(
+        func=mdp.reset_joints_by_offset,
+        mode="reset",
+        params={
+            "position_range": (0.0, 0.0),
+            "velocity_range": (0.0, 0.0),
+            "asset_cfg": SceneEntityCfg("robot", joint_names=UIKA_JOINT_NAMES, preserve_order=True),
+        },
+    )
+
     reset_spring_jump_state = EventTerm(
         func=mdp.spring_jump_state_reset,
         mode="reset",
@@ -117,8 +136,8 @@ class EventCfg:
         },
     )
 
-    spring_jump_update = EventTerm(
-        func=mdp.spring_jump_update_event,
+    spring_jump_push = EventTerm(
+        func=mdp.spring_jump_push_event,
         mode="interval",
         interval_range_s=(0.02, 0.02),
         params={
@@ -313,6 +332,33 @@ class RewardsCfg:
             "target_forward_velocity": 1.6,
         },
     )
+    position_xy_setting = RewTerm(
+        func=mdp.position_xy_setting,
+        weight=-10.0,
+        params={
+            "command_name": "base_velocity",
+            "sensor_cfg": SceneEntityCfg("contact_forces", body_names=".*_foot"),
+            "asset_cfg": SceneEntityCfg("robot"),
+        },
+    )
+    line_vel_x_setting = RewTerm(
+        func=mdp.line_vel_x_setting,
+        weight=-3.0,
+        params={
+            "command_name": "base_velocity",
+            "sensor_cfg": SceneEntityCfg("contact_forces", body_names=".*_foot"),
+            "asset_cfg": SceneEntityCfg("robot"),
+        },
+    )
+    line_vel_y_setting = RewTerm(
+        func=mdp.line_vel_y_setting,
+        weight=-3.0,
+        params={
+            "command_name": "base_velocity",
+            "sensor_cfg": SceneEntityCfg("contact_forces", body_names=".*_foot"),
+            "asset_cfg": SceneEntityCfg("robot"),
+        },
+    )
     line_vel_stance = RewTerm(
         func=mdp.line_vel_stance,
         weight=-3.0,
@@ -440,4 +486,4 @@ class TakeoffPlayEnvCfg(TakeoffEnvCfg):
         self.events.randomize_rigid_body_mass_base = None
         self.events.randomize_com_positions = None
         self.events.randomize_actuator_gains = None
-        self.events.spring_jump_update.params["push_initial_prob"] = 0.0
+        self.events.spring_jump_push.params["push_initial_prob"] = 0.0
