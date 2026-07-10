@@ -2,7 +2,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
-def test_uika_actuators_use_delayed_dc_motor_with_may31_constants():
+def test_uika_exports_takeoff_pace_actuators_with_master_delay_and_nominal_kd():
     source = (
         Path(__file__).resolve().parents[1]
         / "source"
@@ -18,12 +18,15 @@ def test_uika_actuators_use_delayed_dc_motor_with_may31_constants():
     assert "UIKA_ENCODER_BIAS" not in source
     assert "PaceDCMotorCfg" not in source
     assert "DelayedDCMotorCfg" in source
-    assert "min_delay=5" in source
-    assert "max_delay=7" in source
+    assert "UIKA_PACE_ACTUATORS" in source
+    assert "min_delay=2" in source
+    assert "max_delay=3" in source
     assert "delay_scale_range" not in source
     assert "damping=1.5" in source
     assert "armature=0.0042" in source
     assert "friction=0.0" in source
+    assert "dynamic_friction=0.0" in source
+    assert "viscous_friction=0.0" in source
 
 
 def test_delayed_dc_motor_keeps_dc_motor_semantics_and_delays_commands():

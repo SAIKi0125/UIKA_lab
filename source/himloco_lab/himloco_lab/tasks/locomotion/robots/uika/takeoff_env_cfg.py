@@ -14,7 +14,7 @@ from isaaclab.utils import configclass
 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
 from isaaclab.utils.noise import AdditiveUniformNoiseCfg as Unoise
 
-from himloco_lab.assets.uika import UIKA_CFG as ROBOT_CFG
+from himloco_lab.assets.uika import UIKA_CFG as ROBOT_CFG, UIKA_PACE_ACTUATORS
 from himloco_lab.tasks.locomotion import mdp
 
 from .velocity_env_cfg import UIKA_LOWER_JOINT_POS_TARGET
@@ -24,10 +24,28 @@ TAKEOFF_ROBOT_CFG = ROBOT_CFG.replace(
         pos=(0.0, 0.0, 0.23),
         joint_pos=UIKA_LOWER_JOINT_POS_TARGET,
         joint_vel={".*": 0.0},
-    )
+    ),
+    actuators=UIKA_PACE_ACTUATORS,
 )
 UIKA_JOINT_NAMES = list(TAKEOFF_ROBOT_CFG.joint_sdk_names)
 UIKA_HIP_JOINT_NAMES = [name for name in UIKA_JOINT_NAMES if "_hip_joint" in name]
+UIKA_PACE_ACTUATOR_RANGES = {
+    "hip": {
+        "armature": (0.012499551, 0.014251016),
+        "viscous_friction": (0.000871807, 0.002837807),
+        "friction": (0.005748361, 0.018038273),
+    },
+    "thigh": {
+        "armature": (0.012442659, 0.014217399),
+        "viscous_friction": (0.001674354, 0.003362268),
+        "friction": (0.009873092, 0.022234440),
+    },
+    "calf": {
+        "armature": (0.022163186, 0.024222745),
+        "viscous_friction": (0.001198500, 0.002290815),
+        "friction": (0.007793665, 0.015262470),
+    },
+}
 
 
 @configclass
@@ -133,6 +151,33 @@ class EventCfg:
             "damping_distribution_params": (0.8, 1.2),
             "operation": "scale",
             "distribution": "uniform",
+        },
+    )
+
+    randomize_pace_hip = EventTerm(
+        func=mdp.randomize_actuator_group_parameters,
+        mode="reset",
+        params={
+            "asset_cfg": SceneEntityCfg("robot", joint_names=".*_hip_joint"),
+            **UIKA_PACE_ACTUATOR_RANGES["hip"],
+        },
+    )
+
+    randomize_pace_thigh = EventTerm(
+        func=mdp.randomize_actuator_group_parameters,
+        mode="reset",
+        params={
+            "asset_cfg": SceneEntityCfg("robot", joint_names=".*_thigh_joint"),
+            **UIKA_PACE_ACTUATOR_RANGES["thigh"],
+        },
+    )
+
+    randomize_pace_calf = EventTerm(
+        func=mdp.randomize_actuator_group_parameters,
+        mode="reset",
+        params={
+            "asset_cfg": SceneEntityCfg("robot", joint_names=".*_calf_joint"),
+            **UIKA_PACE_ACTUATOR_RANGES["calf"],
         },
     )
 
@@ -486,4 +531,10 @@ class TakeoffPlayEnvCfg(TakeoffEnvCfg):
         self.events.randomize_rigid_body_mass_base = None
         self.events.randomize_com_positions = None
         self.events.randomize_actuator_gains = None
+        self.events.randomize_pace_hip = None
+        self.events.randomize_pace_thigh = None
+        self.events.randomize_pace_calf = None
+        for actuator in self.scene.robot.actuators.values():
+            actuator.min_delay = 2
+            actuator.max_delay = 2
         self.events.spring_jump_push.params["push_initial_prob"] = 0.0

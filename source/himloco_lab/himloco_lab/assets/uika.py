@@ -6,9 +6,40 @@ import isaaclab.sim as sim_utils
 from isaaclab.assets.articulation import ArticulationCfg
 from isaaclab.utils import configclass
 
-from .delayed_motor import DelayedDCMotorCfg
+from himloco_lab.assets.delayed_motor import DelayedDCMotorCfg
 
 UIKA_ASSETS_DIR = os.path.join(os.path.dirname(__file__), "uika")
+
+_UIKA_MOTOR_LIMITS = {
+    "hip": (17.0, 28.80),
+    "thigh": (17.0, 28.80),
+    "calf": (31.7, 15.43),
+}
+
+
+def _make_uika_actuator_cfg(joint_name: str, joint_type: str) -> DelayedDCMotorCfg:
+    effort_limit, velocity_limit = _UIKA_MOTOR_LIMITS[joint_type]
+    return DelayedDCMotorCfg(
+        joint_names_expr=[joint_name],
+        effort_limit=effort_limit,
+        saturation_effort=effort_limit,
+        velocity_limit=velocity_limit,
+        stiffness=30.0,
+        damping=1.5,
+        friction=0.0,
+        dynamic_friction=0.0,
+        viscous_friction=0.0,
+        armature=0.0042,
+        min_delay=2,
+        max_delay=3,
+    )
+
+
+UIKA_PACE_ACTUATORS = {
+    f"{leg}_{joint_type}": _make_uika_actuator_cfg(f"{leg}_{joint_type}_joint", joint_type)
+    for joint_type in ("hip", "thigh", "calf")
+    for leg in ("FL", "FR", "RL", "RR")
+}
 
 
 @configclass

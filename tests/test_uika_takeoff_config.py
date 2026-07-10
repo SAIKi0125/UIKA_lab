@@ -257,19 +257,19 @@ def test_uika_takeoff_training_push_is_event_configured_and_disabled_in_play():
     assert 'self.events.spring_jump_push.params["push_initial_prob"] = 0.0' in play_source
 
 
-def test_uika_takeoff_uses_same_delayed_motor_asset_as_velocity():
+def test_uika_takeoff_selects_pace_actuators_without_changing_velocity_asset():
     takeoff_source = _read("tasks/locomotion/robots/uika/takeoff_env_cfg.py")
     velocity_source = _read("tasks/locomotion/robots/uika/velocity_env_cfg.py")
     asset_source = _read("assets/uika.py")
 
-    assert "from himloco_lab.assets.uika import UIKA_CFG as ROBOT_CFG" in takeoff_source
+    assert "from himloco_lab.assets.uika import UIKA_CFG as ROBOT_CFG, UIKA_PACE_ACTUATORS" in takeoff_source
     assert "from himloco_lab.assets.uika import UIKA_CFG as ROBOT_CFG" in velocity_source
     assert "TAKEOFF_ROBOT_CFG = ROBOT_CFG.replace(" in takeoff_source
+    assert "actuators=UIKA_PACE_ACTUATORS" in takeoff_source
     assert 'robot: ArticulationCfg = TAKEOFF_ROBOT_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")' in takeoff_source
     assert 'robot: ArticulationCfg = ROBOT_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")' in velocity_source
     assert "DelayedDCMotorCfg(" in asset_source
-    assert "min_delay=5" in asset_source
-    assert "max_delay=7" in asset_source
+    assert "UIKA_PACE_ACTUATORS" in asset_source
 
 
 def test_uika_takeoff_dof_pos_rewards_match_spring_jump_gates():
