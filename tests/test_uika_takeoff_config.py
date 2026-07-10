@@ -112,6 +112,18 @@ def test_uika_takeoff_land_pos_uses_takeoff_relative_fixed_target_without_comman
     assert "landing_xy_from_start = ObsTerm(" not in env_source
 
 
+def test_uika_takeoff_flight_and_land_pos_use_spring_jump_dense_timing():
+    reward_source = _read("tasks/locomotion/mdp/spring_jump.py")
+    flight_source = reward_source.split("def flight", 1)[1].split("def base_height_flight", 1)[0]
+    land_pos_source = reward_source.split("def land_pos", 1)[1].split("def successful_jump_sj", 1)[0]
+
+    assert "env._sj_was_in_flight.float()" in flight_source
+    assert "env._sj_has_jumped" not in flight_source
+    assert "env._sj_has_jumped.float()" in land_pos_source
+    assert "_sj_land_pos_rewarded" not in reward_source
+    assert "env.step_dt" not in land_pos_source
+
+
 def test_uika_takeoff_uses_original_spring_jump_generic_penalties():
     source = _read("tasks/locomotion/robots/uika/takeoff_env_cfg.py")
     reward_source = _read("tasks/locomotion/mdp/spring_jump.py")

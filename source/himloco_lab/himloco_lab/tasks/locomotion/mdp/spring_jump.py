@@ -31,7 +31,6 @@ def _init_sj_state(env: ManagerBasedRLEnv) -> None:
     env._sj_jump_active_prev = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
     env._sj_just_takeoff = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
     env._sj_just_landed = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
-    env._sj_land_pos_rewarded = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
     env._sj_successful_jump_rewarded = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
 
 
@@ -238,7 +237,6 @@ def spring_jump_state_reset(
     env._sj_jump_active_prev[env_ids] = False
     env._sj_just_takeoff[env_ids] = False
     env._sj_just_landed[env_ids] = False
-    env._sj_land_pos_rewarded[env_ids] = False
     env._sj_successful_jump_rewarded[env_ids] = False
 
 
@@ -336,7 +334,7 @@ def flight(
     contact_threshold: float = 1.0,
 ) -> torch.Tensor:
     spring_jump_update(env, command_name, sensor_cfg, asset_cfg, contact_threshold)
-    return (env._sj_was_in_flight & (~env._sj_has_jumped)).float()
+    return env._sj_was_in_flight.float()
 
 
 def base_height_flight(
@@ -388,10 +386,7 @@ def land_pos(
     land_err = torch.sum(torch.abs(target_xy - env._sj_landing_xy), dim=1)
     upright = torch.sum(torch.abs(asset.data.projected_gravity_b[:, :2]), dim=1) < 0.6
     height_ok = env._sj_max_height > float(min_height)
-    eligible = env._sj_has_jumped & (~env._sj_land_pos_rewarded)
-    reward = torch.exp(-land_err) * eligible.float() * upright.float() * height_ok.float()
-    env._sj_land_pos_rewarded[eligible] = True
-    return reward / float(env.step_dt)
+    return torch.exp(-land_err) * env._sj_has_jumped.float() * upright.float() * height_ok.float()
 
 
 def successful_jump_sj(

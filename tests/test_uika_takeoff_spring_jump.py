@@ -207,37 +207,36 @@ def test_airborne_before_jump_flag_cannot_be_reused_as_takeoff(monkeypatch):
     assert env._sj_was_in_flight.item()
 
 
-def test_land_pos_is_takeoff_relative_dt_scaled_and_one_shot(monkeypatch):
+def test_land_pos_is_takeoff_relative_and_continuous_after_landing(monkeypatch):
     spring_jump = _load_spring_jump(monkeypatch)
-    env, _asset, sensor_cfg, asset_cfg = _make_env(jump_flag=1.0, contact=True, z=0.23)
+    env, asset, sensor_cfg, asset_cfg = _make_env(jump_flag=1.0, contact=True, z=0.23)
     spring_jump.spring_jump_state_reset(env, [0], asset_cfg)
-    env._sj_last_step_idx[:] = env.episode_length_buf
-    env._sj_init_xy[:] = torch.tensor([[0.0, 0.0]])
-    env._sj_takeoff_xy[:] = torch.tensor([[0.4, 0.0]])
-    env._sj_landing_xy[:] = torch.tensor([[1.4, 0.0]])
-    env._sj_max_height[:] = 0.50
-    env._sj_has_jumped[:] = True
+    asset.data.root_pos_w[:, :2] = torch.tensor([[0.4, 0.0]])
+    before_takeoff = spring_jump.land_pos(env, "base_velocity", sensor_cfg, target_xy=(1.0, 0.0), asset_cfg=asset_cfg)
 
-    first = spring_jump.land_pos(
-        env,
-        "base_velocity",
-        sensor_cfg,
-        target_xy=(1.0, 0.0),
-        asset_cfg=asset_cfg,
-    )
-    second = spring_jump.land_pos(
-        env,
-        "base_velocity",
-        sensor_cfg,
-        target_xy=(1.0, 0.0),
-        asset_cfg=asset_cfg,
+    env.episode_length_buf += 1
+    env.scene.sensors["contact_forces"].data.net_forces_w_history.zero_()
+    asset.data.root_pos_w[:] = torch.tensor([[0.8, 0.0, 0.50]])
+    in_flight = spring_jump.land_pos(env, "base_velocity", sensor_cfg, target_xy=(1.0, 0.0), asset_cfg=asset_cfg)
+
+    env.episode_length_buf += 1
+    env.scene.sensors["contact_forces"].data.net_forces_w_history[..., 2] = 10.0
+    asset.data.root_pos_w[:] = torch.tensor([[1.4, 0.0, 0.33]])
+    landed = spring_jump.land_pos(env, "base_velocity", sensor_cfg, target_xy=(1.0, 0.0), asset_cfg=asset_cfg)
+
+    env.episode_length_buf += 1
+    asset.data.root_pos_w[:, :2] = torch.tensor([[1.8, 0.0]])
+    after_landing = spring_jump.land_pos(
+        env, "base_velocity", sensor_cfg, target_xy=(1.0, 0.0), asset_cfg=asset_cfg
     )
 
-    torch.testing.assert_close(first * env.step_dt, torch.ones(1))
-    torch.testing.assert_close(second, torch.zeros(1))
+    torch.testing.assert_close(before_takeoff, torch.zeros(1))
+    torch.testing.assert_close(in_flight, torch.zeros(1))
+    torch.testing.assert_close(landed, torch.ones(1))
+    torch.testing.assert_close(after_landing, torch.ones(1))
 
 
-def test_flight_reward_stops_on_landing(monkeypatch):
+def test_flight_reward_persists_after_landing(monkeypatch):
     spring_jump = _load_spring_jump(monkeypatch)
     env, _asset, sensor_cfg, asset_cfg = _make_env(jump_flag=1.0, contact=True, z=0.23)
     spring_jump.spring_jump_state_reset(env, [0], asset_cfg)
@@ -249,9 +248,15 @@ def test_flight_reward_stops_on_landing(monkeypatch):
     env.episode_length_buf += 1
     env.scene.sensors["contact_forces"].data.net_forces_w_history[..., 2] = 10.0
     landed = spring_jump.flight(env, "base_velocity", sensor_cfg, asset_cfg)
+    env.episode_length_buf += 1
+    after_landing = spring_jump.flight(env, "base_velocity", sensor_cfg, asset_cfg)
+    spring_jump.spring_jump_state_reset(env, [0], asset_cfg)
+    after_reset = spring_jump.flight(env, "base_velocity", sensor_cfg, asset_cfg)
 
     torch.testing.assert_close(in_flight, torch.ones(1))
-    torch.testing.assert_close(landed, torch.zeros(1))
+    torch.testing.assert_close(landed, torch.ones(1))
+    torch.testing.assert_close(after_landing, torch.ones(1))
+    torch.testing.assert_close(after_reset, torch.zeros(1))
 
 
 def test_line_z_requires_actual_flight(monkeypatch):
