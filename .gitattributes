@@ -11,4 +11,7 @@
 *.jit filter=lfs diff=lfs merge=lfs -text
 *.hdf5 filter=lfs diff=lfs merge=lfs -text
 
+# Thesis migration bundles: weights, training curves and PACE source data.
+artifacts/thesis-20261130/*.tar.gz filter=lfs diff=lfs merge=lfs -text
+
 *.bat text eol=crlf

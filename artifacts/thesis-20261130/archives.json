@@ -1,0 +1,92 @@
+[
+  {
+    "file": "training-01.tar.gz",
+    "bytes": 493790862,
+    "sha256": "090530528c49d6ab3f81a1dafcbb1b7d75e0b346e22d952ae1905187ab251367",
+    "files": 473
+  },
+  {
+    "file": "training-02.tar.gz",
+    "bytes": 410734344,
+    "sha256": "ca1236c10b9b944f7bbc1135fbc5cc9e06ee38ba804132ffdde44f9ea18d746b",
+    "files": 303
+  },
+  {
+    "file": "training-03.tar.gz",
+    "bytes": 506155023,
+    "sha256": "d9fb8a0790b48b39ef3bc1776f8bb2a7e36a76458eb2e2367396ba353b1f3dbb",
+    "files": 468
+  },
+  {
+    "file": "training-04.tar.gz",
+    "bytes": 313475051,
+    "sha256": "da1c6aebc8c5bce1304706c714da8334db79ec010ddbe17438a68ac574562d41",
+    "files": 197
+  },
+  {
+    "file": "training-05.tar.gz",
+    "bytes": 572446613,
+    "sha256": "23203504a216fc8fcdc690bdda67421c8d4ed44d2128dde530f1f50dea1da40f",
+    "files": 121
+  },
+  {
+    "file": "training-06.tar.gz",
+    "bytes": 587176989,
+    "sha256": "7ceadb79fcc7f186fde3848321e266269d66f8b1ce9556c53205e746bf5e04d9",
+    "files": 99
+  },
+  {
+    "file": "training-07.tar.gz",
+    "bytes": 676175850,
+    "sha256": "1cd693c3407a6dd8b36a8b2c345df2fc742c790f95a211667b33c5ad17b4a136",
+    "files": 111
+  },
+  {
+    "file": "training-08.tar.gz",
+    "bytes": 675621410,
+    "sha256": "e4af02bc28ff2ff9923a1f989bddecbee44534249d07a3e68116d7c31fd3ce3f",
+    "files": 111
+  },
+  {
+    "file": "training-09.tar.gz",
+    "bytes": 675505047,
+    "sha256": "4dce213c04adde5788ced118b8a6dcd619ff16a765f8fd438ba53934726dcffb",
+    "files": 111
+  },
+  {
+    "file": "training-10.tar.gz",
+    "bytes": 146410003,
+    "sha256": "16c50f41ae01dbdfcd2e981ee0de6fa4fdc5b25b1e9f6807e09ad770ae5b0e2b",
+    "files": 28
+  },
+  {
+    "file": "training-11.tar.gz",
+    "bytes": 716288502,
+    "sha256": "e9ec9d3d119f129bd72086d6bf2458ce7876018c2749c96719c27c023be3cf7a",
+    "files": 56
+  },
+  {
+    "file": "training-12.tar.gz",
+    "bytes": 456049776,
+    "sha256": "fa7f655af496df02c380a94803b6f24b9517b7ecb8350a4b01fd38b5c81294a9",
+    "files": 369
+  },
+  {
+    "file": "pace-data-and-results.tar.gz",
+    "bytes": 91870214,
+    "sha256": "7919a194f97953e4e7bc8026b8cc736999b51ac4cd0c6373a346d437a21fef80",
+    "files": 299
+  },
+  {
+    "file": "hydra-configs.tar.gz",
+    "bytes": 5104646,
+    "sha256": "dbb015c8781ffdb22883e6fc51cd2bf6103d7f734e31478120f30e140890a613",
+    "files": 2200
+  },
+  {
+    "file": "supporting-files.tar.gz",
+    "bytes": 12804503,
+    "sha256": "9bf7a4d8655de47bcdba79d391d0cfb88ba8ea76d94906ad3b149606a9309400",
+    "files": 119
+  }
+]

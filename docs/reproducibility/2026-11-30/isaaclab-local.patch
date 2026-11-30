@@ -1,0 +1,89 @@
+diff --git a/apps/isaacsim_4_5/isaaclab.python.headless.kit b/apps/isaacsim_4_5/isaaclab.python.headless.kit
+index 0fb9eaeffff..78db0e4218c 100644
+--- a/apps/isaacsim_4_5/isaaclab.python.headless.kit
++++ b/apps/isaacsim_4_5/isaaclab.python.headless.kit
+@@ -181,6 +181,7 @@ enabled=true # Enable this for DLSS
+ "isaacsim.core.cloner" = {}
+ "isaacsim.core.utils" = {}
+ "isaacsim.core.version" = {}
++"isaacsim.asset.importer.urdf" = {}
+ 
+ ########################
+ # Isaac Lab Extensions #
+diff --git a/source/isaaclab/isaaclab/sim/converters/urdf_converter.py b/source/isaaclab/isaaclab/sim/converters/urdf_converter.py
+index ba80f520355..2c48f098f26 100644
+--- a/source/isaaclab/isaaclab/sim/converters/urdf_converter.py
++++ b/source/isaaclab/isaaclab/sim/converters/urdf_converter.py
+@@ -140,7 +140,9 @@ class UrdfConverter(AssetConverterBase):
+         import_config.set_collision_from_visuals(self.cfg.collision_from_visuals)
+         # consolidating links that are connected by fixed joints
+         import_config.set_merge_fixed_joints(self.cfg.merge_fixed_joints)
+-        import_config.set_merge_fixed_ignore_inertia(self.cfg.merge_fixed_joints)
++        # Isaac Sim 4.5 API compatibility: this setter may not exist.
++        if hasattr(import_config, "set_merge_fixed_ignore_inertia"):
++            import_config.set_merge_fixed_ignore_inertia(self.cfg.merge_fixed_joints)
+         # -- physics settings
+         # create fix joint for base link
+         import_config.set_fix_base(self.cfg.fix_base)
+diff --git a/source/isaaclab_rl/isaaclab_rl/rsl_rl/rl_cfg.py b/source/isaaclab_rl/isaaclab_rl/rsl_rl/rl_cfg.py
+index 6a57d492b7f..407806e7591 100644
+--- a/source/isaaclab_rl/isaaclab_rl/rsl_rl/rl_cfg.py
++++ b/source/isaaclab_rl/isaaclab_rl/rsl_rl/rl_cfg.py
+@@ -93,6 +93,47 @@ class RslRlMLPModelCfg:
+     """
+ 
+ 
++@configclass
++class RslRlMlpAdaptModelCfg(RslRlMLPModelCfg):
++    """Configuration for the MLP adaptation model."""
++
++    class_name: str = "MlpAdaptModel"
++    """The model class name. Defaults to MlpAdaptModel."""
++
++    max_length: int = 5
++    """The flattened history length."""
++
++    cmd_dim: int = 4
++    """The command dimension at the end of each history frame."""
++
++    latent_dim: int = 32
++    """The latent dimension produced by the history encoder."""
++
++    privileged_target_key: str = "privileged_target"
++    """The privileged observation key used as reconstruction target."""
++
++    privileged_target_dim: int = 3
++    """The privileged target dimension."""
++
++    catch_target_key: str = "catch_target"
++    """The catch-target observation key used as reconstruction target."""
++
++    catch_target_dim: int = 3
++    """The catch-target dimension."""
++
++    ball_dim: int = 3
++    """The per-frame ball-position dimension at the end of the actor history."""
++
++    history_term_dims: list[int] | None = None
++    """The actor history term dimensions before per-term history flattening."""
++
++    mlp_hidden_dims: list[int] = MISSING
++    """The hidden dimensions of the history encoder."""
++
++    actor_hidden_dims: list[int] = MISSING
++    """The hidden dimensions of the action head."""
++
++
+ @configclass
+ class RslRlRNNModelCfg(RslRlMLPModelCfg):
+     """Configuration for RNN model."""
+@@ -220,6 +261,9 @@ class RslRlPpoAlgorithmCfg:
+     symmetry_cfg: RslRlSymmetryCfg | None = None
+     """The symmetry configuration. Defaults to None, in which case symmetry is not used."""
+ 
++    adaptation_loss_coef: float = 0.0
++    """The coefficient for optional actor adaptation reconstruction loss."""
++
+ 
+ #########################
+ # Runner configurations #

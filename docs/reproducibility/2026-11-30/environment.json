@@ -1,0 +1,63 @@
+{
+  "date": "2026-11-30",
+  "python": "3.11.15 | packaged by conda-forge | (main, Jun 11 2026, 03:34:02) [GCC 14.3.0]",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+  "torch_cuda_build": "12.6",
+  "packages": {
+    "torch": "2.7.0",
+    "numpy": "1.26.0",
+    "gymnasium": "1.2.1",
+    "isaacsim": "5.0.0.0",
+    "isaaclab": "0.54.3",
+    "isaaclab_assets": "0.2.4",
+    "isaaclab_rl": "0.5.1",
+    "isaaclab_tasks": "0.11.16",
+    "himloco_lab": "0.1.0",
+    "rsl-rl-lib": "5.0.1"
+  },
+  "editable_packages": [
+    {
+      "name": "himloco_lab",
+      "version": "0.1.0",
+      "editable_project_location": "/home/esd/project/himloco_lab/source/himloco_lab"
+    },
+    {
+      "name": "isaaclab",
+      "version": "0.54.3",
+      "editable_project_location": "/home/esd/project/HuangCang-project/IsaacLab/source/isaaclab"
+    },
+    {
+      "name": "isaaclab_assets",
+      "version": "0.2.4",
+      "editable_project_location": "/home/esd/project/HuangCang-project/IsaacLab/source/isaaclab_assets"
+    },
+    {
+      "name": "isaaclab_rl",
+      "version": "0.5.1",
+      "editable_project_location": "/home/esd/project/HuangCang-project/IsaacLab/source/isaaclab_rl"
+    },
+    {
+      "name": "isaaclab_tasks",
+      "version": "0.11.16",
+      "editable_project_location": "/home/esd/project/HuangCang-project/IsaacLab/source/isaaclab_tasks"
+    },
+    {
+      "name": "pace_sim2real",
+      "version": "0.1.2",
+      "editable_project_location": "/home/esd/project/dr002-sim/Walking_Eagle-Play/source/pace_sim2real"
+    },
+    {
+      "name": "robot_lab",
+      "version": "2.3.2",
+      "editable_project_location": "/home/esd/project/dr002-sim/Walking_Eagle-Train/source/robot_lab"
+    },
+    {
+      "name": "rsl-rl-lib",
+      "version": "5.0.1",
+      "editable_project_location": "/home/esd/project/HuangCang-project/third_party/rsl_rl"
+    }
+  ],
+  "himloco_commit": "de99bdb8e2b474e6f16b9d6ed84098b85714e519",
+  "isaaclab_commit": "d94504bcf91cb7ab7ff956a2d48ecd1bca82797a",
+  "pace_commit": "4e6c37dbda624fbd111846bc842192c0adb77a70"
+}

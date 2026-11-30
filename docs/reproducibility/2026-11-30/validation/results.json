@@ -1,0 +1,177 @@
+[
+  {
+    "label": "train_flat",
+    "command": [
+      "/home/esd/miniconda3/envs/isaac_lab_50/bin/python",
+      "scripts/himloco_rsl_rl/train.py",
+      "--task",
+      "UIKA-Flat-Velocity",
+      "--headless",
+      "--num_envs",
+      "2",
+      "--max_iterations",
+      "1",
+      "--experiment_name",
+      "migration_check_20261130",
+      "--run_name",
+      "flat"
+    ],
+    "exit_code": 0,
+    "seconds": 12.8
+  },
+  {
+    "label": "train_lower",
+    "command": [
+      "/home/esd/miniconda3/envs/isaac_lab_50/bin/python",
+      "scripts/himloco_rsl_rl/train.py",
+      "--task",
+      "UIKA-Lower-Velocity",
+      "--headless",
+      "--num_envs",
+      "2",
+      "--max_iterations",
+      "1",
+      "--experiment_name",
+      "migration_check_20261130",
+      "--run_name",
+      "lower"
+    ],
+    "exit_code": 0,
+    "seconds": 15.0
+  },
+  {
+    "label": "train_rough",
+    "command": [
+      "/home/esd/miniconda3/envs/isaac_lab_50/bin/python",
+      "scripts/himloco_rsl_rl/train.py",
+      "--task",
+      "UIKA-Rough-Normal-Gait",
+      "--headless",
+      "--num_envs",
+      "2",
+      "--max_iterations",
+      "1",
+      "--experiment_name",
+      "migration_check_20261130",
+      "--run_name",
+      "rough"
+    ],
+    "exit_code": 0,
+    "seconds": 15.1
+  },
+  {
+    "label": "train_parkour",
+    "command": [
+      "/home/esd/miniconda3/envs/isaac_lab_50/bin/python",
+      "scripts/himloco_rsl_rl/train.py",
+      "--task",
+      "UIKA-Parkour-Velocity",
+      "--headless",
+      "--num_envs",
+      "2",
+      "--max_iterations",
+      "1",
+      "--experiment_name",
+      "migration_check_20261130",
+      "--run_name",
+      "parkour"
+    ],
+    "exit_code": 0,
+    "seconds": 42.7
+  },
+  {
+    "label": "play_normal",
+    "command": [
+      "/home/esd/miniconda3/envs/isaac_lab_50/bin/python",
+      "scripts/himloco_rsl_rl/play.py",
+      "--task",
+      "UIKA-Velocity-Play",
+      "--headless",
+      "--num_envs",
+      "1",
+      "--checkpoint",
+      "/tmp/uika_migration_validation_fixed/normal/model_42200.pt",
+      "--video",
+      "--video_length",
+      "100"
+    ],
+    "exit_code": 0,
+    "seconds": 24.0
+  },
+  {
+    "label": "play_rough",
+    "command": [
+      "/home/esd/miniconda3/envs/isaac_lab_50/bin/python",
+      "scripts/himloco_rsl_rl/play.py",
+      "--task",
+      "UIKA-Rough-Normal-Gait-Play",
+      "--headless",
+      "--num_envs",
+      "1",
+      "--checkpoint",
+      "/tmp/uika_migration_validation_fixed/rough/model_49999.pt",
+      "--video",
+      "--video_length",
+      "100"
+    ],
+    "exit_code": 0,
+    "seconds": 24.0
+  },
+  {
+    "label": "play_flat",
+    "command": [
+      "/home/esd/miniconda3/envs/isaac_lab_50/bin/python",
+      "scripts/himloco_rsl_rl/play.py",
+      "--task",
+      "UIKA-Flat-Velocity-Play",
+      "--headless",
+      "--num_envs",
+      "1",
+      "--checkpoint",
+      "/tmp/uika_migration_validation_fixed/flat/model_4600.pt",
+      "--video",
+      "--video_length",
+      "100"
+    ],
+    "exit_code": 0,
+    "seconds": 23.1
+  },
+  {
+    "label": "play_lower",
+    "command": [
+      "/home/esd/miniconda3/envs/isaac_lab_50/bin/python",
+      "scripts/himloco_rsl_rl/play.py",
+      "--task",
+      "UIKA-Lower-Velocity-Play",
+      "--headless",
+      "--num_envs",
+      "1",
+      "--checkpoint",
+      "/tmp/uika_migration_validation_fixed/lower/model_0.pt",
+      "--video",
+      "--video_length",
+      "100"
+    ],
+    "exit_code": 0,
+    "seconds": 22.1
+  },
+  {
+    "label": "play_parkour",
+    "command": [
+      "/home/esd/miniconda3/envs/isaac_lab_50/bin/python",
+      "scripts/himloco_rsl_rl/play.py",
+      "--task",
+      "UIKA-Parkour-Velocity-Play",
+      "--headless",
+      "--num_envs",
+      "1",
+      "--checkpoint",
+      "/tmp/uika_migration_validation_fixed/parkour/model_42200.pt",
+      "--video",
+      "--video_length",
+      "100"
+    ],
+    "exit_code": 0,
+    "seconds": 40.7
+  }
+]

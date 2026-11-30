@@ -135,6 +135,29 @@ def test_isaac_sim_50_gui_selects_repository_experience(tmp_path: Path, monkeypa
     assert sys.argv[-2:] == ["--experience", str(GUI_EXPERIENCE_PATH)]
 
 
+@pytest.mark.parametrize("render_args", [["--video"], ["--enable_cameras"], []])
+def test_gui_recording_enables_camera_sensor_permission(
+    render_args: list[str], tmp_path: Path, monkeypatch
+):
+    site_packages = tmp_path / "site-packages"
+    (site_packages / "isaacsim" / "exts" / URDF_EXTENSION_NAME).mkdir(parents=True)
+    monkeypatch.setattr(importlib.metadata, "version", lambda distribution: "5.0.0.0")
+    monkeypatch.setattr(site, "getsitepackages", lambda: [str(site_packages)])
+    monkeypatch.setattr(sys, "path", [])
+    monkeypatch.setattr(sys, "argv", ["play.py", *render_args])
+    monkeypatch.delenv("PYTHONPATH", raising=False)
+    monkeypatch.delenv("HEADLESS", raising=False)
+    if not render_args:
+        monkeypatch.setenv("ENABLE_CAMERAS", "1")
+    _mock_isaac_lab_extension_root(tmp_path, monkeypatch)
+
+    compat = _load_compat_module()
+    compat.configure_isaacsim_urdf_importer()
+
+    kit_args = sys.argv[sys.argv.index("--kit_args") + 1]
+    assert "--/isaaclab/cameras_enabled=true" in kit_args
+
+
 def test_headless_environment_does_not_select_gui_experience(tmp_path: Path, monkeypatch):
     site_packages = tmp_path / "site-packages"
     extension_path = site_packages / "isaacsim" / "exts" / URDF_EXTENSION_NAME
@@ -212,7 +235,7 @@ def test_livestream_cli_zero_overrides_environment(tmp_path: Path, monkeypatch):
     assert not any(argument.startswith("--experience") for argument in sys.argv)
 
 
-@pytest.mark.parametrize("special_option", ["--enable_cameras", "--xr", "--video"])
+@pytest.mark.parametrize("special_option", ["--xr"])
 def test_special_rendering_modes_keep_upstream_experience(
     special_option: str, tmp_path: Path, monkeypatch
 ):
@@ -232,7 +255,7 @@ def test_special_rendering_modes_keep_upstream_experience(
     assert not any(argument.startswith("--experience") for argument in sys.argv)
 
 
-@pytest.mark.parametrize("environment_name", ["ENABLE_CAMERAS", "XR"])
+@pytest.mark.parametrize("environment_name", ["XR"])
 def test_special_rendering_environment_keeps_upstream_experience(
     environment_name: str, tmp_path: Path, monkeypatch
 ):
@@ -251,6 +274,29 @@ def test_special_rendering_environment_keeps_upstream_experience(
     compat.configure_isaacsim_urdf_importer()
 
     assert not any(argument.startswith("--experience") for argument in sys.argv)
+
+
+@pytest.mark.parametrize("render_args", [["--video"], ["--enable_cameras"], []])
+def test_isaac_sim_50_gui_recording_keeps_compatible_experience(
+    render_args: list[str], tmp_path: Path, monkeypatch
+):
+    site_packages = tmp_path / "site-packages"
+    extension_path = site_packages / "isaacsim" / "exts" / URDF_EXTENSION_NAME
+    extension_path.mkdir(parents=True)
+    monkeypatch.setattr(importlib.metadata, "version", lambda distribution: "5.0.0.0")
+    monkeypatch.setattr(site, "getsitepackages", lambda: [str(site_packages)])
+    monkeypatch.setattr(sys, "path", [])
+    monkeypatch.setattr(sys, "argv", ["play.py", *render_args])
+    monkeypatch.delenv("PYTHONPATH", raising=False)
+    monkeypatch.delenv("HEADLESS", raising=False)
+    if not render_args:
+        monkeypatch.setenv("ENABLE_CAMERAS", "1")
+    _mock_isaac_lab_extension_root(tmp_path, monkeypatch)
+
+    compat = _load_compat_module()
+    compat.configure_isaacsim_urdf_importer()
+
+    assert sys.argv[-2:] == ["--experience", str(GUI_EXPERIENCE_PATH)]
 
 
 def test_gui_adds_discovered_isaac_lab_extension_root(tmp_path: Path, monkeypatch):

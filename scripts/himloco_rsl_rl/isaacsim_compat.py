@@ -109,9 +109,9 @@ def _select_isaac_sim_50_gui_experience() -> None:
     if livestream_value is None:
         livestream_value = os.environ.get("LIVESTREAM")
     livestream_requested = livestream_value in {"1", "2"}
-    specialized_experience_requested = any(
-        _has_cli_option(option) for option in ("--enable_cameras", "--xr", "--video")
-    ) or any(os.environ.get(name) == "1" for name in ("ENABLE_CAMERAS", "XR"))
+    # GUI recording also needs the Sim 5.0-compatible extension set. Falling
+    # back to the upstream rendering experience pins the Sim 5.1 URDF importer.
+    specialized_experience_requested = _has_cli_option("--xr") or os.environ.get("XR") == "1"
     experience_value = _last_cli_option_value("--experience")
     if (
         (headless_requested and not livestream_requested)
@@ -142,6 +142,15 @@ def _select_isaac_sim_50_gui_experience() -> None:
         f"--/app/exts/folders/11={isaac_lab_extension_root}",
         str(isaac_lab_extension_root),
     )
+    if (
+        _has_cli_option("--video")
+        or _has_cli_option("--enable_cameras")
+        or os.environ.get("ENABLE_CAMERAS") == "1"
+    ):
+        _append_effective_kit_arg(
+            "--/isaaclab/cameras_enabled=true",
+            "/isaaclab/cameras_enabled",
+        )
     sys.argv.extend(["--experience", str(_ISAAC_SIM_50_GUI_EXPERIENCE)])
 
 

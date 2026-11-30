@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/home/esd/miniconda3/envs/isaac_lab_50/bin/python",
+    "-u",
+    "scripts/himloco_rsl_rl/play.py",
+    "--task",
+    "UIKA-Rough-Normal-Gait-Play",
+    "--num_envs",
+    "1",
+    "--checkpoint",
+    "/tmp/uika_migration_gui_final/model_49999.pt",
+    "--video",
+    "--video_length",
+    "100",
+    "--real-time"
+  ],
+  "exit_code": 0,
+  "seconds": 30.4
+}
