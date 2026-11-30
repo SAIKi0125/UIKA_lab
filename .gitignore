@@ -70,6 +70,7 @@ tests/*
 !tests/test_uika_lower_velocity.py
 !tests/test_isaacsim_compat.py
 !tests/test_uika_rough_normal_gait.py
+!tests/test_himloco_record_video.py
 
 # Docker history
 .isaac-lab-docker-history

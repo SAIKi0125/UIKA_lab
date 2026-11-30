@@ -64,6 +64,8 @@ import os
 import time
 import torch
 
+from himloco_record_video import HimlocoRecordVideo
+
 from isaaclab.envs import ManagerBasedRLEnvCfg
 from isaaclab.utils.assets import retrieve_file_path
 from isaaclab.utils.dict import print_dict
@@ -126,7 +128,7 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: HIMOnPolicyRunnerCfg):
         }
         print("[INFO] Recording videos during playback.")
         print_dict(video_kwargs, nesting=4)
-        env = gym.wrappers.RecordVideo(env, **video_kwargs)
+        env = HimlocoRecordVideo(env, **video_kwargs)
 
     # wrap around environment for HimLoco RSL-RL
     env = HimlocoVecEnvWrapper(
