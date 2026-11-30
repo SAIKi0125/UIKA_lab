@@ -2,6 +2,8 @@
 
 日期：2026-11-30。实际环境见[恢复说明](README.md)。检查使用独立 `migration_check_20261130` 日志目录；播放使用既有 checkpoint 的副本，保留原导出文件。
 
+> 归档精简说明：下文保留此前运行检查的原始事实，其中 `wen`、低姿态 `model_0` 和 `training-12` 等已从当前下载目录移出。当前只提供[7个最新checkpoint](../../../artifacts/checkpoints/README.md)；粗糙地形 `model_49999.pt` 等保留权重内容未改动。
+
 ## 已完成
 
 | master 任务 | 训练：2 环境、1 迭代 | Play：1 环境、100 步、录制视频 | 播放权重 |

@@ -1,6 +1,6 @@
 # UIKA Lab
 
-毕业论文与换电脑恢复资料：[论文资料入口](docs/thesis/README.md) · [环境、权重恢复与运行检查](docs/reproducibility/2026-11-30/README.md)。大文件通过 Git LFS 保存。
+毕业论文与换电脑恢复资料：[论文资料入口](docs/thesis/README.md) · [7个最新checkpoint](artifacts/checkpoints/README.md) · [环境、权重恢复与运行检查](docs/reproducibility/2026-11-30/README.md)。大文件通过 Git LFS 保存。
 
 UIKA Lab 是华东理工大学 Robocon 无贰战队参加仿生足式比赛的代码仓库。本仓库基于 [IsaacZH/himloco_lab](https://github.com/IsaacZH/himloco_lab) 增加 UIKA 任务，使用 Isaac Lab 搭建 UIKA 四足机器人强化学习训练、策略导出、仿真验证与 Sim2Real 部署流程。
 

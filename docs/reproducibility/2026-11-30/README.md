@@ -6,7 +6,8 @@
 
 - 主仓库：<https://github.com/SAIKi0125/UIKA_lab>。当前控制代码基准为 `de99bdb8e2b474e6f16b9d6ed84098b85714e519`；归档提交在其后。
 - 论文入口：[docs/thesis](../../thesis/README.md)。包含正文 Markdown/Word、实验图片清单、文献库、报题材料与上下文。
-- 原始记录：[归档目录](../../../artifacts/thesis-20261130/README.md)。Git LFS 保存压缩包；文件清单和校验值是普通 Git 文件。
+- 训练权重：[7个最新checkpoint](../../../artifacts/checkpoints/README.md)，每次训练保留最后一个权重和对应配置。
+- PACE与依赖：[归档目录](../../../artifacts/thesis-20261130/README.md)。Git LFS 保存数据包；文件清单和校验值是普通 Git 文件。
 - PACE 代码：<https://github.com/SAIKi0125/Walking_Eagle-Play>，本次核对提交 `4e6c37dbda624fbd111846bc842192c0adb77a70` 与远程 main 一致。数据与运行结果另存于本仓库归档。
 - `takeoff`、`lower`、`parkour`、`teacherstudent` 保持独立分支；不要为恢复资料把实验分支合并到 master。
 
@@ -25,35 +26,28 @@ git lfs install --local
 恢复实验资料时：
 
 ```bash
-git lfs pull --include="artifacts/thesis-20261130/*.tar.gz"
-cd artifacts/thesis-20261130
+git lfs pull --include="artifacts/checkpoints/**/*.pt,artifacts/thesis-20261130/*.tar.gz"
+cd artifacts/checkpoints
+sha256sum -c SHA256SUMS
+cd ../thesis-20261130
 sha256sum -c SHA256SUMS
 cd ../..
 ```
 
-如果压缩包只有几行 `version https://git-lfs.github.com/spec/v1` 文本，说明只取到了指针，需要先完成 `git lfs pull`。
+如果 checkpoint 或压缩包只有几行 `version https://git-lfs.github.com/spec/v1` 文本，说明只取到了指针，需要先完成 `git lfs pull`。
 
 ## 恢复权重和训练配置
 
-在新克隆的仓库根目录执行。`--keep-old-files` 遇到已有文件会报错，便于发现目标目录不是空的：
+当前GitHub版本仅保留[清单中的7个checkpoint](../../../artifacts/checkpoints/README.md)，共约46.1 MB，每个权重配套保存当时的 `params/`。在新克隆的仓库根目录执行：
 
 ```bash
-for bundle in artifacts/thesis-20261130/training-*.tar.gz; do
-  tar --keep-old-files -xzf "$bundle"
-done
+mkdir -p logs/himloco_rsl_rl
+cp -an artifacts/checkpoints/himloco_rsl_rl/. logs/himloco_rsl_rl/
 ```
 
-归档恢复到原相对路径 `logs/himloco_rsl_rl/` 和 `logs/rsl_rl/`，每个 run 的 `params/`、导出模型和 TensorBoard 文件随权重保存。`logs/` 仍被 Git 忽略，归档包是远程保存的载体。
+权重和配置恢复到原相对路径 `logs/himloco_rsl_rl/`；`cp -an` 保留已有文件。当前快照不包含其他过程性训练、TensorBoard曲线、历史导出权重和全部Hydra记录。本机原始 `logs/`、`outputs/` 与之前的训练归档包均保留，未删除。旧归档仍在历史提交中，此次只精简当前版本。
 
-选择规则：每个训练 run 保留数字编号最大的 `model_*.pt`；`uika/wen`、`uika/lower` 保留全部权重；仅剩压缩包的“过限高杆”结果完整保留。所有导出策略、配置快照、源码差异、训练曲线和已有仿真短片保留。其余中间权重和两个重复来源 ZIP 在 [excluded-files.json](../../../artifacts/thesis-20261130/excluded-files.json) 中列出，仍留在原电脑，未包含在本次精简归档中。
-
-最后一个权重是恢复入口，不代表最优权重。命名目录的完整历史便于后续按真实表现选择。不要使用不带 `--checkpoint` 的自动选择结果作为论文基线；检查用的 `model_0.pt` 也不是训练完成的策略。
-
-TensorBoard 示例：
-
-```bash
-tensorboard --logdir logs/himloco_rsl_rl
-```
+七个checkpoint对应2026-07-11至07-15的训练；其中07-14 16:58为续训，07-11 08:59为BridgeA Parkour环境。任务名和地形依据当时Hydra与配置快照核对，详见清单。最后保存的权重不等于性能最佳；播放时显式指定checkpoint。
 
 ## 恢复 PACE 原始数据
 
@@ -136,7 +130,7 @@ GUI 播放明确指定归档中的权重：
 
 ```bash
 python scripts/himloco_rsl_rl/play.py --task UIKA-Velocity-Play --num_envs 1 \
-  --checkpoint logs/himloco_rsl_rl/uika/wen/model_42200.pt --real-time --follow_robot \
+  --checkpoint logs/himloco_rsl_rl/uika/2026-07-14_16-58-29/model_10600.pt --real-time --follow_robot \
   'env.viewer.eye=[3.0,3.0,2.0]' 'env.viewer.lookat=[0.0,0.0,0.0]'
 
 python scripts/himloco_rsl_rl/play.py --task UIKA-Rough-Normal-Gait-Play --num_envs 1 \
@@ -153,5 +147,5 @@ python scripts/himloco_rsl_rl/play.py --task UIKA-Rough-Normal-Gait-Play --num_e
 ## 原电脑停用前仍需保留
 
 - 手机里的实机视频，以及对应平台照片、场地尺寸和试验记录。
-- 清单中未归档的历史中间 checkpoint，如果以后可能要比较训练中途策略，用外置盘保留原 `logs/`。精简归档没有删除本地任何权重。
+- GitHub当前版本之外的其他训练资料仍在本机。如果以后需要历史过程、曲线或中间策略，可从原 `logs/` 读取；停用电脑前再按需复制到外置盘。
 - 正式四组实验、独立辨识验证与电源侧测量目前仍是后续论文工作，不是本次备份能补出的数据。

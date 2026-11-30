@@ -74,3 +74,10 @@ tests/*
 
 # Docker history
 .isaac-lab-docker-history
+
+# Previous broad migration archives stay on this computer, outside the current GitHub snapshot.
+/artifacts/thesis-20261130/training-*.tar.gz
+/artifacts/thesis-20261130/hydra-configs.tar.gz
+/artifacts/thesis-20261130/excluded-files.json
+/artifacts/thesis-20261130/selection-summary.json
+/artifacts/thesis-20261130/local-full-index/

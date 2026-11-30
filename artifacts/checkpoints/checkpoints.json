@@ -1,0 +1,119 @@
+{
+  "date": "2026-11-30",
+  "checkpoint_count": 7,
+  "checkpoint_bytes": 46092151,
+  "checkpoints": [
+    {
+      "run": "uika_rough_normal_gait/2026-07-15_02-45-26",
+      "task": "UIKA-Rough-Normal-Gait",
+      "checkpoint": "model_49999.pt",
+      "iteration": 49999,
+      "path": "himloco_rsl_rl/uika_rough_normal_gait/2026-07-15_02-45-26/model_49999.pt",
+      "original_path": "logs/himloco_rsl_rl/uika_rough_normal_gait/2026-07-15_02-45-26/model_49999.pt",
+      "bytes": 6584647,
+      "sha256": "87eb0f8cd06c27be12f0d98dc281d295d8567edf23e0c9252425733dc29167b2",
+      "config_files": [
+        "himloco_rsl_rl/uika_rough_normal_gait/2026-07-15_02-45-26/params/agent.yaml",
+        "himloco_rsl_rl/uika_rough_normal_gait/2026-07-15_02-45-26/params/deploy.yaml",
+        "himloco_rsl_rl/uika_rough_normal_gait/2026-07-15_02-45-26/params/env.yaml",
+        "himloco_rsl_rl/uika_rough_normal_gait/2026-07-15_02-45-26/params/rough_normal_gait_env_cfg.py"
+      ]
+    },
+    {
+      "run": "uika_rough_normal_gait/2026-07-14_23-21-39",
+      "task": "UIKA-Rough-Normal-Gait",
+      "checkpoint": "model_5000.pt",
+      "iteration": 5000,
+      "path": "himloco_rsl_rl/uika_rough_normal_gait/2026-07-14_23-21-39/model_5000.pt",
+      "original_path": "logs/himloco_rsl_rl/uika_rough_normal_gait/2026-07-14_23-21-39/model_5000.pt",
+      "bytes": 6584521,
+      "sha256": "789ef26fa4b36cf624ad0f2cbd73e7725cb7dc27f08644d734a78df878359f17",
+      "config_files": [
+        "himloco_rsl_rl/uika_rough_normal_gait/2026-07-14_23-21-39/params/agent.yaml",
+        "himloco_rsl_rl/uika_rough_normal_gait/2026-07-14_23-21-39/params/deploy.yaml",
+        "himloco_rsl_rl/uika_rough_normal_gait/2026-07-14_23-21-39/params/env.yaml",
+        "himloco_rsl_rl/uika_rough_normal_gait/2026-07-14_23-21-39/params/rough_normal_gait_env_cfg.py"
+      ]
+    },
+    {
+      "run": "uika/2026-07-14_16-58-29",
+      "task": "UIKA-Velocity",
+      "checkpoint": "model_10600.pt",
+      "iteration": 10600,
+      "path": "himloco_rsl_rl/uika/2026-07-14_16-58-29/model_10600.pt",
+      "original_path": "logs/himloco_rsl_rl/uika/2026-07-14_16-58-29/model_10600.pt",
+      "bytes": 6584647,
+      "sha256": "65652934eeebd5cc8c3e6f92e51d725f71bf4348150af0f70af56943f1fa9759",
+      "config_files": [
+        "himloco_rsl_rl/uika/2026-07-14_16-58-29/params/agent.yaml",
+        "himloco_rsl_rl/uika/2026-07-14_16-58-29/params/deploy.yaml",
+        "himloco_rsl_rl/uika/2026-07-14_16-58-29/params/env.yaml",
+        "himloco_rsl_rl/uika/2026-07-14_16-58-29/params/velocity_env_cfg.py"
+      ]
+    },
+    {
+      "run": "uika/2026-07-14_14-36-26",
+      "task": "UIKA-Velocity",
+      "checkpoint": "model_3000.pt",
+      "iteration": 3000,
+      "path": "himloco_rsl_rl/uika/2026-07-14_14-36-26/model_3000.pt",
+      "original_path": "logs/himloco_rsl_rl/uika/2026-07-14_14-36-26/model_3000.pt",
+      "bytes": 6584521,
+      "sha256": "0c978f3642845eeb9b511bb436cd0edb7fb42934fb0d0e64359ef1cbf1449f76",
+      "config_files": [
+        "himloco_rsl_rl/uika/2026-07-14_14-36-26/params/agent.yaml",
+        "himloco_rsl_rl/uika/2026-07-14_14-36-26/params/deploy.yaml",
+        "himloco_rsl_rl/uika/2026-07-14_14-36-26/params/env.yaml",
+        "himloco_rsl_rl/uika/2026-07-14_14-36-26/params/velocity_env_cfg.py"
+      ]
+    },
+    {
+      "run": "uika/2026-07-13_21-25-21",
+      "task": "UIKA-Velocity",
+      "checkpoint": "model_22100.pt",
+      "iteration": 22100,
+      "path": "himloco_rsl_rl/uika/2026-07-13_21-25-21/model_22100.pt",
+      "original_path": "logs/himloco_rsl_rl/uika/2026-07-13_21-25-21/model_22100.pt",
+      "bytes": 6584647,
+      "sha256": "d4d54d63240d9abb92136a7dc3679be872fd03e23560e415bb7d44b78726eecc",
+      "config_files": [
+        "himloco_rsl_rl/uika/2026-07-13_21-25-21/params/agent.yaml",
+        "himloco_rsl_rl/uika/2026-07-13_21-25-21/params/deploy.yaml",
+        "himloco_rsl_rl/uika/2026-07-13_21-25-21/params/env.yaml",
+        "himloco_rsl_rl/uika/2026-07-13_21-25-21/params/velocity_env_cfg.py"
+      ]
+    },
+    {
+      "run": "uika_flat/2026-07-13_18-40-33",
+      "task": "UIKA-Flat-Velocity",
+      "checkpoint": "model_4600.pt",
+      "iteration": 4600,
+      "path": "himloco_rsl_rl/uika_flat/2026-07-13_18-40-33/model_4600.pt",
+      "original_path": "logs/himloco_rsl_rl/uika_flat/2026-07-13_18-40-33/model_4600.pt",
+      "bytes": 6584521,
+      "sha256": "6eabcfc9a4841ae021df0e5cf2d8c6a9e23158b628caea24514f247d1a4be922",
+      "config_files": [
+        "himloco_rsl_rl/uika_flat/2026-07-13_18-40-33/params/agent.yaml",
+        "himloco_rsl_rl/uika_flat/2026-07-13_18-40-33/params/deploy.yaml",
+        "himloco_rsl_rl/uika_flat/2026-07-13_18-40-33/params/env.yaml",
+        "himloco_rsl_rl/uika_flat/2026-07-13_18-40-33/params/flat_env_cfg.py"
+      ]
+    },
+    {
+      "run": "uika/2026-07-11_08-59-12",
+      "task": "UIKA-Parkour-Velocity",
+      "checkpoint": "model_49999.pt",
+      "iteration": 49999,
+      "path": "himloco_rsl_rl/uika/2026-07-11_08-59-12/model_49999.pt",
+      "original_path": "logs/himloco_rsl_rl/uika/2026-07-11_08-59-12/model_49999.pt",
+      "bytes": 6584647,
+      "sha256": "b185daf41d99fd69246fd25a08b7ddf3310b11e526acc5411563a01e9e87bb9b",
+      "config_files": [
+        "himloco_rsl_rl/uika/2026-07-11_08-59-12/params/agent.yaml",
+        "himloco_rsl_rl/uika/2026-07-11_08-59-12/params/deploy.yaml",
+        "himloco_rsl_rl/uika/2026-07-11_08-59-12/params/env.yaml",
+        "himloco_rsl_rl/uika/2026-07-11_08-59-12/params/velocity_env_cfg.py"
+      ]
+    }
+  ]
+}
