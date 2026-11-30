@@ -36,6 +36,7 @@ parser.add_argument(
 )
 parser.add_argument("--seed", type=int, default=None, help="Seed used for the environment")
 parser.add_argument("--real-time", action="store_true", default=False, help="Run in real-time, if possible.")
+parser.add_argument("--follow_robot", action="store_true", help="Keep the viewer centered on the first robot.")
 # append HimLoco RSL-RL cli arguments
 cli_args.add_himloco_rsl_rl_args(parser)
 # append AppLauncher cli args
@@ -93,6 +94,9 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: HIMOnPolicyRunnerCfg):
     # override configurations with non-hydra CLI arguments
     agent_cfg = cli_args.update_himloco_rsl_rl_cfg(agent_cfg, args_cli)
     env_cfg.scene.num_envs = args_cli.num_envs if args_cli.num_envs is not None else env_cfg.scene.num_envs
+    if args_cli.follow_robot:
+        env_cfg.viewer.origin_type = "asset_root"
+        env_cfg.viewer.asset_name = "robot"
 
     # set the environment seed
     # note: certain randomizations occur in the environment initialization so we set the seed here

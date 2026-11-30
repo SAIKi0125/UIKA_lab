@@ -19,3 +19,7 @@
 五个 headless Play 录像均已成功。GUI + --video 实测触发第二个问题：兼容配置将录像排除在 Sim 5.0 GUI experience 之外，回退到要求 Sim 5.1 URDF importer 2.4.31 的上游 rendering experience，导致启动失败。将 GUI 视频/相机模式也路由到已有 Sim 5.0 experience；XR、headless 和用户显式 experience 的规则保持不变。新增三个版本选择回归场景：--video、--enable_cameras、ENABLE_CAMERAS=1；修复前3失败/30通过，修复后33通过。
 
 代码复核发现相机模式还需保留 `/isaaclab/cameras_enabled=true` 标记，已加入兼容参数并新增三个回归场景；36 项测试通过。
+
+## 录制取景
+
+实际查看视频发现默认世界原点视角看不到所选机器人。Hydra 将默认 None 的 viewer.asset_name 改成字符串时有类型限制，因此添加可选 --follow_robot 参数，在 Play 配置加载后设置 viewer.origin_type=asset_root 与 asset_name=robot；只改变视角，默认行为不变。GUI 实测100步录像成功，逐帧读取核实机器人可见。

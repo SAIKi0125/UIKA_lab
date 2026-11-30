@@ -21,4 +21,6 @@
 1. Gymnasium RecordVideo 预期五返回值，HIMLoco 环境返回六值，导致 --video 首步报错。新增局部录像包装器，保留重置前观测；两个实际生成/读取 MP4 的回归测试通过。修复提交 `11a7725`。
 2. GUI + --video 在 Sim 5.0 上回退至上游 Sim 5.1 rendering experience，导入器版本依赖无法解析。GUI 录像/相机改用仓库已有的 5.0 experience，并保留 cameras_enabled 标记；36 项兼容性测试通过。可见窗口也完成粗糙地形策略的 100 步播放与录制，exit 0，用时 30.4 秒，见 [GUI 结果](validation/gui-result.json) 和 [GUI 日志](validation/play_gui.txt)。
 
+3. 默认相机对准世界原点，实际视频中机器人不在画面。新增可选 `--follow_robot`，仅改变查看视角；跟随视角 GUI 录像 100 步、exit 0，实际检查视频帧可见机器人。见 [命令与结果](validation/gui-follow-result.json)、[运行日志](validation/play_gui_follow.txt) 和 [录像帧](validation/rough-play.png)。
+
 以上是有限时长的启动、训练迭代、模型加载与录像检查。正式运动性能、独立实机迁移效果和论文对照实验需要另行评测。

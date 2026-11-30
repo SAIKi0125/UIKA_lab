@@ -136,17 +136,15 @@ GUI 播放明确指定归档中的权重：
 
 ```bash
 python scripts/himloco_rsl_rl/play.py --task UIKA-Velocity-Play --num_envs 1 \
-  --checkpoint logs/himloco_rsl_rl/uika/wen/model_42200.pt --real-time \
-  env.viewer.origin_type=asset_root env.viewer.asset_name=robot \
+  --checkpoint logs/himloco_rsl_rl/uika/wen/model_42200.pt --real-time --follow_robot \
   'env.viewer.eye=[3.0,3.0,2.0]' 'env.viewer.lookat=[0.0,0.0,0.0]'
 
 python scripts/himloco_rsl_rl/play.py --task UIKA-Rough-Normal-Gait-Play --num_envs 1 \
-  --checkpoint logs/himloco_rsl_rl/uika_rough_normal_gait/2026-07-15_02-45-26/model_49999.pt --real-time \
-  env.viewer.origin_type=asset_root env.viewer.asset_name=robot \
+  --checkpoint logs/himloco_rsl_rl/uika_rough_normal_gait/2026-07-15_02-45-26/model_49999.pt --real-time --follow_robot \
   'env.viewer.eye=[3.0,3.0,2.0]' 'env.viewer.lookat=[0.0,0.0,0.0]'
 ```
 
-上述命令让视角跟随第一个机器人。原默认相机朝向世界原点，在多块地形中可能只拍到地面；只改取景参数，不改变运动任务。
+上述命令用 `--follow_robot` 让视角跟随第一个机器人。原默认相机朝向世界原点，在多块地形中可能只拍到地面；只改取景参数，不改变运动任务。
 
 后续录制仿真视频，在相同命令后添加 `--video --video_length 1000`；1000 是仿真步数。视频保存到权重同目录的 `videos/play/`，录制结束自动退出。无显示器时再加 `--headless`。Play 会重导出同目录的 `exported/`，如需保持旧导出文件原样，先复制 checkpoint 到新目录后播放。
 
