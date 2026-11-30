@@ -1,0 +1,68 @@
+{
+  "source_commit": "a1a7a227b241f3d7f2c009917f46a4e22cb855ab",
+  "archives": [
+    {
+      "file": "training-12.tar.gz",
+      "bytes": 456049776,
+      "sha256_ok": true
+    },
+    {
+      "file": "pace-data-and-results.tar.gz",
+      "bytes": 91870214,
+      "sha256_ok": true
+    },
+    {
+      "file": "supporting-files.tar.gz",
+      "bytes": 12804503,
+      "sha256_ok": true
+    }
+  ],
+  "pace_counts": {
+    "raw_csv": 12,
+    "converted_pt": 12,
+    "parameter_json": 12
+  },
+  "runs": [
+    {
+      "label": "train",
+      "exit_code": 0,
+      "seconds": 13.8,
+      "command": [
+        "/home/esd/miniconda3/envs/isaac_lab_50/bin/python",
+        "scripts/himloco_rsl_rl/train.py",
+        "--task",
+        "UIKA-Rough-Normal-Gait",
+        "--headless",
+        "--num_envs",
+        "2",
+        "--max_iterations",
+        "1",
+        "--experiment_name",
+        "github_restore_check_20261130"
+      ]
+    },
+    {
+      "label": "play",
+      "exit_code": 0,
+      "seconds": 24.4,
+      "command": [
+        "/home/esd/miniconda3/envs/isaac_lab_50/bin/python",
+        "scripts/himloco_rsl_rl/play.py",
+        "--task",
+        "UIKA-Rough-Normal-Gait-Play",
+        "--headless",
+        "--num_envs",
+        "1",
+        "--checkpoint",
+        "/tmp/uika-thesis-restore-ddaa4d5/logs/himloco_rsl_rl/uika_rough_normal_gait/2026-07-15_02-45-26/model_49999.pt",
+        "--video",
+        "--video_length",
+        "100",
+        "--follow_robot",
+        "env.viewer.eye=[3.0,3.0,2.0]",
+        "env.viewer.lookat=[0.0,0.0,0.0]"
+      ]
+    }
+  ],
+  "himloco_import": "/tmp/uika-thesis-restore-ddaa4d5/source/himloco_lab/himloco_lab/__init__.py"
+}

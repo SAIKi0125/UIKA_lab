@@ -7,3 +7,5 @@
 完成15个归档包，共6.34GB、5065个文件；5个headless Play录像成功，GUI录像修复后也成功。补充跟随相机命令以让单机器人处于画面内。代码测试36项兼容测试和2项录像测试通过，代码复核指出的相机标记缺失已修复。准备提交及Git LFS推送。
 
 首次远程推送成功：master ddaa4d5、takeoff 317b97b，新增 lower/parkour 分支；15份LFS归档本地SHA256全部通过。可选跟随机器人视角也已通过GUI录像和视频帧检查，正在新目录从GitHub克隆并下载样本进行恢复验证。
+
+归档与恢复验证完成：新GitHub克隆a1a7a22中下载3个包约561MB，SHA256全部匹配；PACE主批次12CSV/12PT/12JSON；源导入指向新克隆，恢复后训练与Play均exit0。原始46GB日志仍保留在本机，未归档的中间checkpoint明细见excluded-files.json；手机视频由用户保管。

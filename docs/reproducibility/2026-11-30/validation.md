@@ -24,3 +24,11 @@
 3. 默认相机对准世界原点，实际视频中机器人不在画面。新增可选 `--follow_robot`，仅改变查看视角；跟随视角 GUI 录像 100 步、exit 0，实际检查视频帧可见机器人。见 [命令与结果](validation/gui-follow-result.json)、[运行日志](validation/play_gui_follow.txt) 和 [录像帧](validation/rough-play.png)。
 
 以上是有限时长的启动、训练迭代、模型加载与录像检查。正式运动性能、独立实机迁移效果和论文对照实验需要另行评测。
+
+## 从 GitHub 实际恢复验证
+
+在新的 `/tmp/uika-thesis-restore-ddaa4d5` 目录从 GitHub 克隆，不复用原仓库对象或本地 LFS 缓存，更新到代码提交 `a1a7a227b241f3d7f2c009917f46a4e22cb855ab`。从远程下载 training-12、PACE 数据和 supporting-files 三个包，共 560,724,493 字节；三个包的 SHA-256 均与归档清单相同。全部15包另已完成本地SHA-256校验。
+
+核实主批次含12份原始CSV、12份转换PT和12份参数JSON。恢复粗糙地形 model_49999 及对应配置，确认 himloco_lab 实际导入路径来自新克隆目录；随后完成2环境/1迭代训练（13.8秒、exit 0）及100步带跟随视角录像（24.4秒、exit 0）。
+
+证据：[机器可读结果](validation/github-restore-results.json)、[恢复后训练日志](validation/github-restore-train.txt)、[恢复后Play日志](validation/github-restore-play.txt)。这验证了GitHub中的代码、模型和样本资料可取回且可运行；软件环境仍使用本机已记录的Isaac环境，未宣称在另一台电脑重新安装验证。

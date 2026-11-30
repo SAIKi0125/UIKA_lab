@@ -484,3 +484,11 @@ Keep the immutable master-lower fingerprints and synchronize all intentional tun
 **Area**: infra
 
 实际录像暴露两项兼容问题：Gymnasium录制器只解包五返回值，HIMLoco有六值；GUI录像跳过本地5.0 experience导致加载5.1扩展。已局部修复并保留camera启用标记，5个任务headless录像及GUI录像成功。不要只用模型加载成功代替完整step与录制验证。
+
+## [ERR-20261130-004] migration verification tooling
+
+**Priority**: low
+**Status**: resolved
+**Area**: infra
+
+Isaac环境没有pytest，录像回归改用标准库unittest；兼容性测试用已有系统pytest。GUI监控脚本曾假定wmctrl已安装，导致验证器退出，改为记录子进程退出码并读取实际录像帧。Hydra不能把默认None的viewer.asset_name覆写为str；使用显式Play参数在配置解析后设置相机。小更新push一次exit141，核对远程未更新后重试成功。
